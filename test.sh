@@ -21,6 +21,9 @@ docker run --rm "${image}" bash -c '
     cc --version
     go version | grep -q "^go version go1\.26\.5 "
     test "$(go env GOPATH)" = /home/ubuntu/go
+    java --version | grep -q "^openjdk 25\.0\.3 "
+    test "$(javac -version 2>&1)" = "javac 25.0.3"
+    test "${JAVA_HOME}" = /opt/java/openjdk
     vim --version | grep -q "^VIM - Vi IMproved"
     nvim --version | grep -q "^NVIM v0\.12\.1$"
     test -f /home/ubuntu/.config/nvim/init.lua

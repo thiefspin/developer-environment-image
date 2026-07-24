@@ -1,5 +1,7 @@
 ARG GO_VERSION=1.26.5
+ARG JAVA_VERSION=25.0.3_9
 FROM golang:${GO_VERSION}-bookworm AS go-toolchain
+FROM eclipse-temurin:${JAVA_VERSION}-jdk-noble AS java-toolchain
 
 FROM ubuntu:24.04
 
@@ -8,6 +10,7 @@ ARG USER_ID=1000
 ARG GROUP_ID=1000
 ARG RUST_VERSION=1.97.1
 ARG GO_VERSION
+ARG JAVA_VERSION
 ARG NEOVIM_VERSION=0.12.1
 ARG NVCHAD_COMMIT=e3572e1f5e1c297212c3deeb17b7863139ce663e
 ARG TREE_SITTER_CLI_VERSION=0.26.11
@@ -57,13 +60,16 @@ RUN groupmod --gid "${GROUP_ID}" ubuntu \
     && chown -R ubuntu:ubuntu /dev-env /home/ubuntu
 
 COPY --from=go-toolchain /usr/local/go /usr/local/go
+COPY --from=java-toolchain /opt/java/openjdk /opt/java/openjdk
 
 USER ubuntu
-ENV PATH="/home/ubuntu/.cargo/bin:/usr/local/go/bin:/home/ubuntu/go/bin:${PATH}" \
+ENV PATH="/home/ubuntu/.cargo/bin:/usr/local/go/bin:/home/ubuntu/go/bin:/opt/java/openjdk/bin:${PATH}" \
     CARGO_HOME="/home/ubuntu/.cargo" \
     RUSTUP_HOME="/home/ubuntu/.rustup" \
     GOPATH="/home/ubuntu/go" \
-    GO_VERSION="${GO_VERSION}"
+    GO_VERSION="${GO_VERSION}" \
+    JAVA_HOME="/opt/java/openjdk" \
+    JAVA_VERSION="${JAVA_VERSION}"
 
 ENV SHELL="/bin/zsh" \
     ZSH="/home/ubuntu/.oh-my-zsh"
